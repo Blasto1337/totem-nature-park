@@ -12,7 +12,7 @@
   var DAYS = [['So', '19. 12.'], ['Ne', '20. 12.'], ['Po', '21. 12.'], ['Út', '22. 12.'], ['St', '23. 12.'], ['Čt', '24. 12.'], ['Pá', '25. 12.']];
   var SLOTS = ['9:30', '13:00'];
   var CAP = 40;
-  var PRICE = { ad: 80, ch: 45 };
+  var PRICE = { ad: 79, ch: 45 };
 
   /* místa obsazená agenturami (rezervace mimo web) */
   var AG = {

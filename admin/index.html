@@ -324,7 +324,7 @@ const usd=n=>(n<0?'−':'')+Math.abs(n).toLocaleString(LOC(),{maximumFractionDig
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TODAY='So 19. 12. 2026';
 const TD='19. 12.';
-const PRICE={ad:80,ch:45};
+const PRICE={ad:79,ch:45};const NET={ad:56,ch:31.5};
 
 const STAFF={
   simon:{n:'Šimon',r:'Provozní ředitel',c:'#8A4A2E'},
@@ -758,9 +758,9 @@ const S={
 };
 
 /* výpočty */
-const margin=b=>b.direct?0:(b.tr?35:20);
+const margin=b=>b.direct||!gross(b)?0:Math.round((1-net(b)/gross(b))*100);
 const gross=b=>b.ad*PRICE.ad+b.ch*PRICE.ch;
-const net=b=>gross(b)*(1-margin(b)/100);
+const net=b=>b.direct?gross(b):b.ad*NET.ad+b.ch*NET.ch;
 const pax=b=>b.ad+b.ch+b.inf;
 const reqSum=r=>r.items.reduce((s,i)=>s+i[1]*i[2],0);
 const salesSum=()=>S.sales.reduce((s,x)=>s+x.sum,0);
@@ -879,7 +879,7 @@ function vMyDay(){
 /* ---------- REZERVACE ---------- */
 function vRezervace(){
   const tabs=[['dnes','Dnes'],['kalendar','Kalendář a kapacity'],['online','Online objednávky']];
-  return head(TODAY,'Rezervace a objednávky','Cena 80 USD dospělý, 45 USD dítě, do 2 let zdarma. Marže 20 % bez dopravy, 35 % s dopravou. Agentury i web berou ze stejné kapacity.')+
+  return head(TODAY,'Rezervace a objednávky','Cena 79 USD dospělý, 45 USD dítě, do 2 let zdarma. Agentury za pevnou net cenu 56 / 31,50 USD bez dopravy. Agentury i web berou ze stejné kapacity.')+
   `<div class="tabs" style="margin-bottom:16px">${tabs.map(([k,l])=>`<button class="tab" aria-pressed="${S.rtab===k}" data-rtab="${k}">${l}</button>`).join('')}</div>`+
   (S.rtab==='kalendar'?rKal():S.rtab==='online'?rOnline():rDnes());
 }
@@ -944,7 +944,7 @@ function vWeb(){
     const ok=n>0&&n<=left&&(free||w.slot);
     body=`<h3>Choose a day</h3><div class="days">${DAYS.map(([wd,d])=>{const l=free?leftOf(d,null):SLOTS.reduce((a,s)=>a+Math.max(0,leftOf(d,s)),0);const cl=isClosed(d,null);return `<button class="pick" data-wd="${d}" aria-pressed="${w.date===d}" ${l<=0?'disabled':''}><small>${DAYEN[wd]}</small><b>${parseInt(d)}</b><small>${cl?'closed':l<=0?'sold out':l+' left'}</small></button>`}).join('')}</div>
     ${free?`<p class="note" style="margin:0">Open entry: come any time between 9:00 and 17:00 on your day. Feeding sessions at 9:45 and 13:15.</p>`:`<h3>Guided tour</h3><div class="slots">${SLOTS.map(s=>{const l=leftOf(w.date,s),cl=isClosed(w.date,s);return `<button class="pick" data-ws="${s}" aria-pressed="${w.slot===s}" ${l<=0?'disabled':''}><b>${s}</b><small>${cl?'closed':l<=0?'sold out':l+(l===1?' spot left':' spots left')}</small></button>`}).join('')}</div>`}
-    <h3>Tickets</h3><div class="list">${[['ad','Adult','$80'],['ch','Child','$45'],['inf','Under 2','free']].map(([k,l,p])=>`<div class="li"><div class="grow"><h3>${l}</h3><div class="meta">${p}</div></div><span class="qty"><button data-wq="${k}:-1" aria-label="Less ${l}">−</button><span>${w[k]}</span><button data-wq="${k}:1" aria-label="More ${l}">+</button></span></div>`).join('')}</div>
+    <h3>Tickets</h3><div class="list">${[['ad','Adult','$79'],['ch','Child','$45'],['inf','Under 2','free']].map(([k,l,p])=>`<div class="li"><div class="grow"><h3>${l}</h3><div class="meta">${p}</div></div><span class="qty"><button data-wq="${k}:-1" aria-label="Less ${l}">−</button><span>${w[k]}</span><button data-wq="${k}:1" aria-label="More ${l}">+</button></span></div>`).join('')}</div>
     <div class="total"><span>Total</span><b>$${sum}</b></div>
     ${n>left?`<p class="note" style="margin:0;color:var(--bad)">Only ${Math.max(0,left)} spots left for this ${free?'day':'tour'}.</p>`:''}
     <button class="btn pri" data-act="w2" ${ok?'':'disabled'}>Continue</button>`;

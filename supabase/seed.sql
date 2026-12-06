@@ -17,7 +17,7 @@ on conflict (key) do update set value = excluded.value;
 
 -- Ceník vstupů (ukázkové ceny z prototypu, upravte před spuštěním)
 insert into ticket_types (code, name_es, name_en, price) values
-  ('adult',  'Adulto',           'Adult',   80),
+  ('adult',  'Adulto',           'Adult',   79),
   ('child',  'Niño',             'Child',   45),
   ('infant', 'Menor de 2 años',  'Under 2', 0);
 
