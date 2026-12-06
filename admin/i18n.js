@@ -183,7 +183,7 @@ TotemI18n.load([
 
   /* ---------- Rezervace ---------- */
   ['Rezervace a objednávky', 'Rezervácie a objednávky', 'Bookings and orders', 'Reservas y pedidos'],
-  ['Cena 80 USD dospělý, 45 USD dítě, do 2 let zdarma. Marže 20 % bez dopravy, 35 % s dopravou. Agentury i web berou ze stejné kapacity.', 'Cena 80 USD dospelý, 45 USD dieťa, do 2 rokov zadarmo. Marža 20 % bez dopravy, 35 % s dopravou. Agentúry aj web berú z rovnakej kapacity.', 'Price 80 USD adult, 45 USD child, under 2 free. Margin 20 % without transport, 35 % with transport. Agencies and the website share the same capacity.', 'Precio 80 USD adulto, 45 USD niño, menores de 2 gratis. Margen 20 % sin transporte, 35 % con transporte. Agencias y web comparten la misma capacidad.'],
+  ['Cena 79 USD dospělý, 45 USD dítě, do 2 let zdarma. Agentury za pevnou net cenu 56 / 31,50 USD bez dopravy. Agentury i web berou ze stejné kapacity.', 'Cena 79 USD dospelý, 45 USD dieťa, do 2 rokov zadarmo. Agentúry za pevnú net cenu 56 / 31,50 USD bez dopravy. Agentúry aj web berú z rovnakej kapacity.', 'Price 79 USD adult, 45 USD child, under 2 free. Agencies pay a fixed net rate of 56 / 31.50 USD without transport. Agencies and the website share the same capacity.', 'Precio 79 USD adulto, 45 USD niño, menores de 2 gratis. Las agencias pagan una tarifa neta fija de 56 / 31,50 USD sin transporte. Agencias y web comparten la misma capacidad.'],
   ['Kalendář a kapacity', 'Kalendár a kapacity', 'Calendar and capacity', 'Calendario y capacidad'],
   ['Online objednávky', 'Online objednávky', 'Online orders', 'Pedidos online'],
   ['Okruh {0}', 'Okruh {0}', 'Tour {0}', 'Recorrido {0}', '0'],
