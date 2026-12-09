@@ -64,6 +64,10 @@
   }
   function blockedBy(pid) { return waitsOn(pid).filter(function (p) { return !DONE[p.status]; }); }
   function csOn() { var l = window.TotemI18n ? window.TotemI18n.lang() : 'cs'; return l === 'cs' || l === 'sk'; }
+  function esOn() { return !csOn(); }
+  function descOf(p) { return esOn() && p.description_es ? p.description_es : (p.description || p.description_es || ''); }
+  function issuerOf(p) { return pick(p, 'issuer'); }
+  function pick(p, f) { var es = p[f + '_es']; return esOn() && es ? es : (p[f] || es || ''); }
   function subCs(p, cls) { return p.title_cs && p.title_cs !== p.title && csOn() ? '<span class="' + (cls || 'lx-cs') + '" data-noi18n>' + E(p.title_cs) + '</span>' : ''; }
   function expiring(p) { return p.valid_until && (p.status === 'have' || p.status === 'renewal') && daysTo(p.valid_until) <= (p.remind_days_before || 60); }
   function stats(list) {
@@ -252,7 +256,7 @@
     var shown = list.filter(function (p) {
       if (L.owner === '-' && (p.owner_id || p.owner_note)) return false;
       if (L.owner && L.owner !== '-' && p.owner_id !== L.owner) return false;
-      if (q && (p.code + ' ' + p.title + ' ' + (p.title_cs || '') + ' ' + (p.note || '') + ' ' + (p.issuer || '')).toLowerCase().indexOf(q) < 0) return false;
+      if (q && (p.code + ' ' + p.title + ' ' + (p.title_cs || '') + ' ' + (p.description_es || '') + ' ' + (p.note || '') + ' ' + (p.issuer || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     var owners = L.staff.filter(function (st) { return list.some(function (p) { return p.owner_id === st.id; }); });
@@ -314,12 +318,19 @@
       '<div class="card-h"><div><div class="eyebrow"><span data-noi18n>' + p.code + '</span> · ' + gs.map(function (g) { return E(T(g.name)); }).join(' · ') + '</div>' +
       '<h2 style="font-size:17px;margin-top:4px;text-transform:none;letter-spacing:0;font-family:var(--f-sans)" data-noi18n>' + E(p.title) + '</h2>' + subCs(p, 'note') + '</div>' +
       '<button class="btn sm" data-act="closeModal">Zavřít</button></div>' +
+      (descOf(p) ? '<p class="lx-cbody" style="margin:0" data-noi18n>' + E(descOf(p)) + '</p>' : '') +
+      '<table class="kv"><tbody>' +
+      (issuerOf(p) ? '<tr><td>Kdo vydává, kde</td><td data-noi18n>' + E(issuerOf(p)) + '</td></tr>' : '') +
+      (pick(p, 'online') ? '<tr><td>Online?</td><td data-noi18n>' + E(pick(p, 'online')) + '</td></tr>' : '') +
+      (pick(p, 'fee') ? '<tr><td>Poplatek</td><td data-noi18n>' + E(pick(p, 'fee')) + '</td></tr>' : '') +
+      (pick(p, 'processing_time') ? '<tr><td>Doba vyřízení</td><td data-noi18n>' + E(pick(p, 'processing_time')) + '</td></tr>' : '') +
+      '</tbody></table>' +
       '<form id="lxPermit" data-lid="' + p.id + '" class="lx-form">' +
       '<div class="fgrid">' +
       '<label class="fl">Stav<select name="status">' + ST.map(function (s) { return opt(s[0], s[1], p.status === s[0]); }).join('') + '</select></label>' +
       '<label class="fl">Priorita<select name="priority">' + [1, 2, 3, 4].map(function (n) { return opt(n, n + ' · ' + PRIO[n][0], p.priority === n); }).join('') + '</select></label>' +
       '<label class="fl">Owner' + ownerSelect(p) + '</label>' +
-      '<label class="fl">Poznámka k ownerovi<input name="owner_note" value="' + E(p.owner_note || '') + '" placeholder="třeba Chovatel" data-noi18n></label>' +
+      '<label class="fl">Poznámka k ownerovi<input name="owner_note" value="' + E(p.owner_note || '') + '" placeholder="třeba Chovatel"></label>' +
       '<label class="fl">Platnost do<input type="date" name="valid_until" value="' + E(p.valid_until || '') + '"></label>' +
       '<label class="fl">Obnova po (měsících)<input type="number" min="1" name="renewal_months" value="' + E(p.renewal_months || '') + '"></label>' +
       '</div>' +
@@ -331,12 +342,17 @@
       '<label class="fl">Oficiální název (španělsky)<input name="title" required value="' + E(p.title) + '" data-noi18n></label>' +
       '<label class="fl">Český název<input name="title_cs" value="' + E(p.title_cs || '') + '" data-noi18n></label>' +
       '</div>' +
-      '<label class="fl">Co to je a k čemu<textarea name="description" rows="4" data-noi18n>' + E(p.description || '') + '</textarea></label>' +
+      '<label class="fl">Co to je a k čemu (česky)<textarea name="description" rows="4" data-noi18n>' + E(p.description || '') + '</textarea></label>' +
+      '<label class="fl">Co to je a k čemu (španělsky)<textarea name="description_es" rows="4" data-noi18n>' + E(p.description_es || '') + '</textarea></label>' +
       '<div class="fgrid">' +
-      '<label class="fl">Kdo vydává, kde<input name="issuer" value="' + E(p.issuer || '') + '" data-noi18n></label>' +
-      '<label class="fl">Online?<input name="online" value="' + E(p.online || '') + '" data-noi18n></label>' +
-      '<label class="fl">Poplatek<input name="fee" value="' + E(p.fee || '') + '" data-noi18n></label>' +
-      '<label class="fl">Doba vyřízení<input name="processing_time" value="' + E(p.processing_time || '') + '" data-noi18n></label>' +
+      '<label class="fl">Kdo vydává, kde (česky)<input name="issuer" value="' + E(p.issuer || '') + '"></label>' +
+      '<label class="fl">Kdo vydává, kde (španělsky)<input name="issuer_es" value="' + E(p.issuer_es || '') + '"></label>' +
+      '<label class="fl">Online? (česky)<input name="online" value="' + E(p.online || '') + '"></label>' +
+      '<label class="fl">Online? (španělsky)<input name="online_es" value="' + E(p.online_es || '') + '"></label>' +
+      '<label class="fl">Poplatek (česky)<input name="fee" value="' + E(p.fee || '') + '"></label>' +
+      '<label class="fl">Poplatek (španělsky)<input name="fee_es" value="' + E(p.fee_es || '') + '"></label>' +
+      '<label class="fl">Doba vyřízení (česky)<input name="processing_time" value="' + E(p.processing_time || '') + '"></label>' +
+      '<label class="fl">Doba vyřízení (španělsky)<input name="processing_time_es" value="' + E(p.processing_time_es || '') + '"></label>' +
       '</div>' +
       '<label class="fl">Souvisí s<input name="related" value="' + E(p.related || '') + '" data-noi18n></label>' +
       '</details>' +
@@ -407,7 +423,7 @@
     var max = 0; L.permits.forEach(function (p) { var m = p.code.match(new RegExp('^' + pref + '-(\\d+)$')); if (m) max = Math.max(max, +m[1]); });
     var code = pref + '-' + String(max + 1).padStart(2, '0');
     var tcs = (document.getElementById('lxNTC').value || '').trim() || null;
-    var row = { code: code, title: title, title_cs: tcs, priority: +document.getElementById('lxNP').value, status: document.getElementById('lxNS').value, description: document.getElementById('lxND').value.trim() || null, created_by: L.me };
+    var row = { code: code, title: title, title_cs: tcs, priority: +document.getElementById('lxNP').value, status: document.getElementById('lxNS').value, description: csOn() ? (document.getElementById('lxND').value.trim() || null) : null, description_es: csOn() ? null : (document.getElementById('lxND').value.trim() || null), created_by: L.me };
     sb.from('totem_permits').insert(row).select().then(function (r) {
       if (r.error) { say('Uložení se nepovedlo: ' + r.error.message); return; }
       var p = r.data[0]; L.permits.push(p);
@@ -460,7 +476,7 @@
     else if (f.id === 'lxPermit') {
       e.preventDefault();
       var id = f.dataset.lid, fd = new FormData(f), patch = {};
-      ['status', 'owner_note', 'note', 'management_note', 'title', 'title_cs', 'description', 'issuer', 'online', 'fee', 'processing_time', 'related'].forEach(function (k) { var v = fd.get(k); if (v !== null) patch[k] = String(v).trim() || null; });
+      ['status', 'owner_note', 'note', 'management_note', 'title', 'title_cs', 'description', 'description_es', 'issuer', 'issuer_es', 'online', 'online_es', 'fee', 'fee_es', 'processing_time', 'processing_time_es', 'related'].forEach(function (k) { var v = fd.get(k); if (v !== null) patch[k] = String(v).trim() || null; });
       if (!patch.title) { say('Vyplň název'); return; }
       patch.priority = +fd.get('priority');
       patch.owner_id = fd.get('owner_id') || null;
