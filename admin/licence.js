@@ -63,6 +63,8 @@
     return L.deps.filter(function (d) { return d.depends_on_id === pid; }).map(function (d) { return pById(d.permit_id); }).filter(Boolean);
   }
   function blockedBy(pid) { return waitsOn(pid).filter(function (p) { return !DONE[p.status]; }); }
+  function csOn() { var l = window.TotemI18n ? window.TotemI18n.lang() : 'cs'; return l === 'cs' || l === 'sk'; }
+  function subCs(p, cls) { return p.title_cs && p.title_cs !== p.title && csOn() ? '<span class="' + (cls || 'lx-cs') + '" data-noi18n>' + E(p.title_cs) + '</span>' : ''; }
   function expiring(p) { return p.valid_until && (p.status === 'have' || p.status === 'renewal') && daysTo(p.valid_until) <= (p.remind_days_before || 60); }
   function stats(list) {
     var c = { total: 0, have: 0, prog: 0, missing: 0, unknown: 0, renewal: 0, blocked: 0, urgent: 0, next: null, by: {} };
@@ -204,7 +206,7 @@
       if (s.blocked) chips.push('<span class="pill">' + T('Blokováno') + ' ' + s.blocked + '</span>');
       return '<button class="card lx-gcard" data-lx="group" data-lid="' + g.id + '">' +
         '<div class="card-h"><h3 data-noi18n>' + E(T(g.name)) + '</h3>' + (s.urgent ? '<span class="pill bad">' + T('Urgentní') + ' ' + s.urgent + '</span>' : '') + '</div>' +
-        '<p class="lx-desc" data-noi18n>' + E(g.description || '') + '</p>' +
+        '<p class="lx-desc" data-noi18n>' + E(T(g.description || '')) + '</p>' +
         '<div class="lx-big"><b class="num">' + s.have + '</b><span>/ ' + s.total + ' ' + T('máme') + '</span></div>' +
         '<div class="lx-seg" aria-hidden="true">' + seg + '</div>' +
         '<div class="row">' + chips.join('') + '</div>' +
@@ -221,7 +223,7 @@
       '</div>' +
       '<div class="grid g2">' + cards + '</div>' +
       (mine.length ? '<section class="card" style="margin-top:16px"><h2>Moje doklady</h2><div class="list">' + mine.map(function (p) {
-        return '<div class="li"><div class="grow"><b data-noi18n>' + E(p.title) + '</b><div class="meta">' + p.code + ' · ' + T(STN[p.status][1]) + '</div></div><button class="btn sm" data-lx="open" data-lid="' + p.id + '">Otevřít</button></div>';
+        return '<div class="li"><div class="grow"><b data-noi18n>' + E(p.title) + '</b>' + subCs(p, 'meta') + '<div class="meta">' + p.code + ' · ' + T(STN[p.status][1]) + '</div></div><button class="btn sm" data-lx="open" data-lid="' + p.id + '">Otevřít</button></div>';
       }).join('') + '</div></section>' : '');
   }
 
@@ -231,7 +233,7 @@
     var exp = expiring(p);
     return '<article class="lx-card' + (w.length ? ' lx-blk' : '') + '" draggable="true" tabindex="0" role="button" data-lx="open" data-lid="' + p.id + '" aria-label="' + E(p.code + ' ' + p.title) + '">' +
       '<div class="lx-ct"><span class="code" data-noi18n>' + p.code + '</span><span class="pill ' + pr[1] + '">' + T(pr[0]) + '</span></div>' +
-      '<b class="lx-t" data-noi18n>' + E(p.title) + '</b>' +
+      '<b class="lx-t" data-noi18n>' + E(p.title) + '</b>' + subCs(p) +
       (w.length ? '<span class="lx-wait">' + T('Čeká na') + ' <span data-noi18n>' + w.map(function (x) { return x.code; }).join(', ') + '</span></span>' : '') +
       '<div class="lx-cf">' + ownerHtml(p) +
       '<span class="row" style="gap:6px">' +
@@ -250,7 +252,7 @@
     var shown = list.filter(function (p) {
       if (L.owner === '-' && (p.owner_id || p.owner_note)) return false;
       if (L.owner && L.owner !== '-' && p.owner_id !== L.owner) return false;
-      if (q && (p.code + ' ' + p.title + ' ' + (p.note || '') + ' ' + (p.issuer || '')).toLowerCase().indexOf(q) < 0) return false;
+      if (q && (p.code + ' ' + p.title + ' ' + (p.title_cs || '') + ' ' + (p.note || '') + ' ' + (p.issuer || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     var owners = L.staff.filter(function (st) { return list.some(function (p) { return p.owner_id === st.id; }); });
@@ -262,8 +264,8 @@
         '</section>';
     }).join('');
     return '<button class="btn sm" data-lx="back" style="margin-bottom:6px">← Všechny okruhy</button>' +
-      head(E(T(g.name)), '<span data-noi18n>' + E(g.description || '') + '</span>', userBar(), s.have + ' / ' + s.total + ' ' + T('máme')) +
-      (g.helpers ? '<p class="note" style="margin:-10px 0 16px"><b>' + T('Kdo pomáhá') + ':</b> <span data-noi18n>' + E(g.helpers) + '</span></p>' : '') +
+      head(E(T(g.name)), '<span data-noi18n>' + E(T(g.description || '')) + '</span>', userBar(), s.have + ' / ' + s.total + ' ' + T('máme')) +
+      (g.helpers ? '<p class="note" style="margin:-10px 0 16px"><b>' + T('Kdo pomáhá') + ':</b> <span data-noi18n>' + E(T(g.helpers)) + '</span></p>' : '') +
       '<div class="row lx-tools">' +
       '<input type="search" id="lxQ" class="search" placeholder="Hledat doklad" value="' + E(L.q) + '">' +
       '<select id="lxOwner" aria-label="Owner"><option value="">Všichni owneři</option><option value="-"' + (L.owner === '-' ? ' selected' : '') + '>Bez ownera</option>' +
@@ -298,7 +300,7 @@
   }
   function depRow(x, kind, pid) {
     return '<div class="li"><span class="pill" style="box-shadow:inset 3px 0 0 ' + STN[x.status][2] + '">' + T(STN[x.status][1]) + '</span>' +
-      '<div class="grow"><button class="lx-link" data-lx="open" data-lid="' + x.id + '"><span class="code" data-noi18n>' + x.code + '</span> <span data-noi18n>' + E(x.title) + '</span></button></div>' +
+      '<div class="grow"><button class="lx-link" data-lx="open" data-lid="' + x.id + '"><span class="code" data-noi18n>' + x.code + '</span> <span data-noi18n>' + E(x.title) + '</span></button>' + subCs(x, 'meta') + '</div>' +
       (kind === 'wait' ? '<button class="btn sm" data-lx="undep" data-lid="' + pid + '" data-ldep="' + x.id + '" aria-label="' + E(T('Odebrat závislost')) + '">×</button>' : '') + '</div>';
   }
 
@@ -310,7 +312,7 @@
     var cand = L.permits.filter(function (x) { return x.id !== p.id && !w.some(function (y) { return y.id === x.id; }); });
     return '<div class="modal" data-bg="1"><section class="card lx-det" role="dialog" aria-modal="true" aria-label="' + E(T('Doklad')) + '">' +
       '<div class="card-h"><div><div class="eyebrow"><span data-noi18n>' + p.code + '</span> · ' + gs.map(function (g) { return E(T(g.name)); }).join(' · ') + '</div>' +
-      '<h2 style="font-size:17px;margin-top:4px;text-transform:none;letter-spacing:0;font-family:var(--f-sans)" data-noi18n>' + E(p.title) + '</h2></div>' +
+      '<h2 style="font-size:17px;margin-top:4px;text-transform:none;letter-spacing:0;font-family:var(--f-sans)" data-noi18n>' + E(p.title) + '</h2>' + subCs(p, 'note') + '</div>' +
       '<button class="btn sm" data-act="closeModal">Zavřít</button></div>' +
       '<form id="lxPermit" data-lid="' + p.id + '" class="lx-form">' +
       '<div class="fgrid">' +
@@ -325,7 +327,10 @@
       '<label class="fl">Poznámka<textarea name="note" rows="3" data-noi18n>' + E(p.note || '') + '</textarea></label>' +
       '<label class="fl">Doplní vedení<textarea name="management_note" rows="2" data-noi18n>' + E(p.management_note || '') + '</textarea></label>' +
       '<details class="lx-more"><summary>Údaje o dokladu</summary>' +
-      '<label class="fl">Název<input name="title" required value="' + E(p.title) + '" data-noi18n></label>' +
+      '<div class="fgrid">' +
+      '<label class="fl">Oficiální název (španělsky)<input name="title" required value="' + E(p.title) + '" data-noi18n></label>' +
+      '<label class="fl">Český název<input name="title_cs" value="' + E(p.title_cs || '') + '" data-noi18n></label>' +
+      '</div>' +
       '<label class="fl">Co to je a k čemu<textarea name="description" rows="4" data-noi18n>' + E(p.description || '') + '</textarea></label>' +
       '<div class="fgrid">' +
       '<label class="fl">Kdo vydává, kde<input name="issuer" value="' + E(p.issuer || '') + '" data-noi18n></label>' +
@@ -386,7 +391,8 @@
     var g = L.groups.find(function (x) { return x.id === L.g; }); if (!g) return;
     document.getElementById('layer').innerHTML = '<div class="modal" data-bg="1"><section class="card" role="dialog" aria-modal="true" aria-label="' + E(T('Nový doklad')) + '" style="max-width:520px">' +
       '<div class="card-h"><h2>Nový doklad <span data-noi18n>· ' + E(T(g.name)) + '</span></h2><button class="btn sm" data-act="closeModal">Zavřít</button></div>' +
-      '<form id="lxNew" class="lx-form"><label class="fl">Název<input id="lxNT" required></label>' +
+      '<form id="lxNew" class="lx-form"><label class="fl">Oficiální název (španělsky)<input id="lxNT" required placeholder="Certificado de…"></label>' +
+      '<label class="fl">Český název<input id="lxNTC"></label>' +
       '<div class="fgrid"><label class="fl">Priorita<select id="lxNP">' + [1, 2, 3, 4].map(function (n) { return opt(n, n + ' · ' + PRIO[n][0], n === 2); }).join('') + '</select></label>' +
       '<label class="fl">Stav<select id="lxNS">' + ST.slice(0, 6).map(function (s) { return opt(s[0], s[1], s[0] === 'missing'); }).join('') + '</select></label></div>' +
       '<label class="fl">Co to je a k čemu<textarea id="lxND" rows="3"></textarea></label>' +
@@ -400,7 +406,8 @@
     var pref = PREF[g.code] || g.code.slice(0, 2).toUpperCase();
     var max = 0; L.permits.forEach(function (p) { var m = p.code.match(new RegExp('^' + pref + '-(\\d+)$')); if (m) max = Math.max(max, +m[1]); });
     var code = pref + '-' + String(max + 1).padStart(2, '0');
-    var row = { code: code, title: title, priority: +document.getElementById('lxNP').value, status: document.getElementById('lxNS').value, description: document.getElementById('lxND').value.trim() || null, created_by: L.me };
+    var tcs = (document.getElementById('lxNTC').value || '').trim() || null;
+    var row = { code: code, title: title, title_cs: tcs, priority: +document.getElementById('lxNP').value, status: document.getElementById('lxNS').value, description: document.getElementById('lxND').value.trim() || null, created_by: L.me };
     sb.from('totem_permits').insert(row).select().then(function (r) {
       if (r.error) { say('Uložení se nepovedlo: ' + r.error.message); return; }
       var p = r.data[0]; L.permits.push(p);
@@ -453,7 +460,7 @@
     else if (f.id === 'lxPermit') {
       e.preventDefault();
       var id = f.dataset.lid, fd = new FormData(f), patch = {};
-      ['status', 'owner_note', 'note', 'management_note', 'title', 'description', 'issuer', 'online', 'fee', 'processing_time', 'related'].forEach(function (k) { var v = fd.get(k); if (v !== null) patch[k] = String(v).trim() || null; });
+      ['status', 'owner_note', 'note', 'management_note', 'title', 'title_cs', 'description', 'issuer', 'online', 'fee', 'processing_time', 'related'].forEach(function (k) { var v = fd.get(k); if (v !== null) patch[k] = String(v).trim() || null; });
       if (!patch.title) { say('Vyplň název'); return; }
       patch.priority = +fd.get('priority');
       patch.owner_id = fd.get('owner_id') || null;
@@ -527,6 +534,7 @@
     '.lx-ct{display:flex;justify-content:space-between;align-items:center;gap:6px}.lx-ct .code{color:var(--muted);font-size:12px}',
     '.lx-t{color:var(--ink);font-weight:600;font-size:14px;line-height:1.3}',
     '.lx-wait{font-size:12px;font-weight:600;color:var(--bad)}',
+    '.lx-cs{font-size:12px;color:var(--muted);line-height:1.3;margin-top:-3px}',
     '.lx-cf{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px}',
     '.lx-own{display:inline-flex;align-items:center;gap:6px;min-width:0;font-weight:600;color:var(--body)}.lx-mut{color:var(--muted);font-weight:500}',
     '.lx-av0{width:22px;height:22px;border-radius:50%;border:1.5px dashed var(--line);flex:none;display:inline-block}',
