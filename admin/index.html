@@ -315,6 +315,8 @@ td.r,th.r{text-align:right}
 <script src="../demo-store.js"></script>
 <script src="i18n-engine.js"></script>
 <script src="i18n.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="licence.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const I18N=window.TotemI18n;
@@ -351,10 +353,11 @@ const VIEWS={
   pokladna:{t:'Pokladna',i:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M7 9V4h10v5M7 14h2M11 14h2M15 14h2M7 17h10"/>'},
   finance:{t:'Finance',i:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'},
   partneri:{t:'Partneři',i:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 15c3 0 5 2 5 4.5"/>'},
+  licence:{t:'Licence a povolení',i:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><circle cx="12" cy="14" r="2.6"/><path d="M10.6 16.2L10 20l2-1 2 1-.6-3.8"/>',nw:true},
   tym:{t:'Tým a kontakty',i:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',nw:true}
 };
 const ROLES={
-  simon:['prehled','rezervace','web','vstup','smeny','ukoly','zvirata','sklad','nakupy','pokladna','finance','partneri','tym'],
+  simon:['prehled','rezervace','web','vstup','smeny','ukoly','zvirata','sklad','nakupy','pokladna','finance','partneri','licence','tym'],
   yasmin:['prehled','smeny','ukoly','zvirata','sklad','nakupy','tym'],
   ramon:['prehled','smeny','ukoly','zvirata','sklad','nakupy','tym'],
   luis:['prehled','smeny','ukoly','sklad','nakupy','tym'],
@@ -1333,7 +1336,7 @@ function personSubmit(f){
   saveTeam();$('#layer').innerHTML='';render();toast(id?'Kontakt uložen':'Kontakt přidán');
 }
 
-const RENDER={prehled:vPrehled,rezervace:vRezervace,web:vWeb,vstup:vVstup,smeny:vSmeny,ukoly:vUkoly,zvirata:vZvirata,sklad:vSklad,nakupy:vNakupy,pokladna:vPokladna,finance:vFinance,partneri:vPartneri,tym:vTym};
+const RENDER={prehled:vPrehled,rezervace:vRezervace,web:vWeb,vstup:vVstup,smeny:vSmeny,ukoly:vUkoly,zvirata:vZvirata,sklad:vSklad,nakupy:vNakupy,pokladna:vPokladna,finance:vFinance,partneri:vPartneri,licence:()=>window.vLicence(),tym:vTym};
 function render(keepCam){persist();if(!keepCam)stopCam();if(!ROLES[S.role].includes(S.view))S.view='prehled';nav();$('#main').innerHTML=RENDER[S.view]();if(S.view==='tym')filterTeam();}
 
 function reportText(){
@@ -1488,6 +1491,7 @@ function route(){
   const m=h.match(/scan=([A-Z0-9-]+)/i);
   if(m){S.role='simon';$('#role').value='simon';S.view='vstup';check(m[1]);return true}
   if(h==='#online'){S.view='rezervace';S.rtab='online';render();return true}
+  if(h==='#licence'){S.role='simon';$('#role').value='simon';S.view='licence';render();return true}
   return false;
 }
 window.addEventListener('hashchange',route);
